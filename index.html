@@ -504,25 +504,50 @@
       overflow: hidden;
       justify-content: center;
       align-content: center;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      -webkit-print-color-adjust: economy;
+      print-color-adjust: economy;
     }
     .label-pair {
       box-shadow: none;
       break-inside: avoid;
       page-break-inside: avoid;
-      /* Cadangan kalau "Background graphics" di dialog cetak mati: tiap pasang label tetap punya garis tepi biru yang terlihat */
-      border: 1px solid #0b3d66;
+      /* Cadangan kalau "Background graphics" di dialog cetak mati: tiap pasang label tetap punya garis tepi abu-abu gelap yang terlihat */
+      border: 1px solid #333;
     }
     /* Tanda gunting di luar label bikin overflow & halaman kedua kosong — sembunyikan saat cetak, garis potong tetap ada */
     .label-pair::before { display: none; }
     .label-pair::after { top: 0; left: 0; right: 0; bottom: 0; border-color: #8a9199; }
-    /* Paksa warna latar tetap tercetak (Chrome default mematikan background graphics) */
+    /* ===== MODE HEMAT TINTA (cetak) =====
+       Saat mencetak, semua bidang warna solid dihilangkan: latar lembar jadi
+       putih, strip navy & pita header jadi garis tipis + teks gelap, ornamen
+       emas disembunyikan. QR tetap hitam-putih supaya tetap bisa dipindai.
+       Tampilan di layar tidak berubah — hanya hasil cetaknya yang hemat tinta. */
+    .sheet { background-color: #fff !important; background-image: none !important; }
+    .deco-strip { background: #fff !important; border-right: 1px solid #333 !important; }
+    .deco-strip::after { color: #0b3d66 !important; }
+    .lp-header { background: #fff !important; border-bottom: 1px solid #333 !important; border-radius: 0 !important; }
+    .lp-header-text { color: #1c1f24 !important; }
+    .sppg-eyebrow { color: #0b3d66 !important; }
+    .lp-header-text .sppg-name { color: #000 !important; }
+    .logo-badge { border-color: #555 !important; box-shadow: none !important; }
+    .consume-box { background: #fff !important; border-color: #333 !important; }
+    .consume-box .time-value { border-color: #333 !important; }
+    .qr-row { background: #fff !important; border-color: #999 !important; }
+    .lbl-qr { border-color: #333 !important; }
+    .icon-box { background: #fff !important; border-color: #999 !important; }
+    .icon-no, .icon-ok { background: #fff !important; }
+    .complaint-box { border-color: #333 !important; }
+    .complaint-box .cb-title { background: #fff !important; color: #1c1f24 !important; border-bottom: 1px solid #333 !important; }
+    .cb-email { background: #fff !important; border-color: #999 !important; }
+    .cb-email .cb-ico { background: #fff !important; border: 1px solid #333 !important; }
+    .cb-email .cb-ico svg { stroke: #0b3d66 !important; }
+    .panel-left { border-right-color: #999 !important; }
+    .corner-ornament { display: none !important; }
+    /* Biarkan browser menghemat tinta: jangan paksa latar tercetak */
     .sheet, .label-pair, .panel, .consume-box, .icon-box, .complaint-box, .complaint-box .cb-title, .deco-strip, .lp-header, .lbl-qr, .qr-row, .icon-no, .icon-ok, .cb-email, .cb-ico {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      -webkit-print-color-adjust: economy;
+      print-color-adjust: economy;
     }
-    .corner-ornament { width: 0.38cm; height: 0.38cm; }
   }
 </style>
 </head>
@@ -766,9 +791,31 @@ function downloadPDF() {
         const style = clonedDoc.createElement('style');
         style.textContent = `
           .sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; overflow: hidden !important; padding: 0.35cm 0.5cm !important; column-gap: 0.3cm !important; row-gap: 0.2cm !important; }
-          .label-pair { box-shadow: none !important; border: 1px solid #0b3d66 !important; }
+          .label-pair { box-shadow: none !important; border: 1px solid #333 !important; }
           .label-pair::before { display: none !important; }
           .label-pair::after { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
+          /* Mode hemat tinta — samakan PDF dengan hasil cetak */
+          .sheet { background-color: #fff !important; background-image: none !important; }
+          .deco-strip { background: #fff !important; border-right: 1px solid #333 !important; }
+          .deco-strip::after { color: #0b3d66 !important; }
+          .lp-header { background: #fff !important; border-bottom: 1px solid #333 !important; border-radius: 0 !important; }
+          .lp-header-text { color: #1c1f24 !important; }
+          .sppg-eyebrow { color: #0b3d66 !important; }
+          .lp-header-text .sppg-name { color: #000 !important; }
+          .logo-badge { border-color: #555 !important; box-shadow: none !important; }
+          .consume-box { background: #fff !important; border-color: #333 !important; }
+          .consume-box .time-value { border-color: #333 !important; }
+          .qr-row { background: #fff !important; border-color: #999 !important; }
+          .lbl-qr { border-color: #333 !important; }
+          .icon-box { background: #fff !important; border-color: #999 !important; }
+          .icon-no, .icon-ok { background: #fff !important; }
+          .complaint-box { border-color: #333 !important; }
+          .complaint-box .cb-title { background: #fff !important; color: #1c1f24 !important; border-bottom: 1px solid #333 !important; }
+          .cb-email { background: #fff !important; border-color: #999 !important; }
+          .cb-email .cb-ico { background: #fff !important; border: 1px solid #333 !important; }
+          .cb-email .cb-ico svg { stroke: #0b3d66 !important; }
+          .panel-left { border-right-color: #999 !important; }
+          .corner-ornament { display: none !important; }
         `;
         clonedDoc.head.appendChild(style);
       }
