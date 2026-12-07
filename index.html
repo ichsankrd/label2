@@ -350,8 +350,8 @@
     background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
     border-radius: 5px;
     border-bottom: 2px solid var(--gold);
-    padding: 4px 8px;
-    margin-bottom: 5px;
+    padding: 3px 8px;
+    margin-bottom: 4px;
   }
   .logo-badge {
     width: 28px;
@@ -373,7 +373,7 @@
     object-position: center;
     transform: scale(1.15);
   }
-  .lp-header-text { font-size: 7px; line-height: 1.35; color: rgba(255,255,255,0.88); }
+  .lp-header-text { font-size: 7px; line-height: 1.25; color: rgba(255,255,255,0.88); }
   .sppg-eyebrow { font-size: 6px; font-weight: 700; letter-spacing: 1.6px; color: #e8c87a; margin-bottom: 1px; }
   .lp-header-text .sppg-name { font-size: 10px; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 1px; color: #fff; }
   .lp-body { flex: 1; display: flex; align-items: center; justify-content: center; }
@@ -381,27 +381,32 @@
     width: 100%;
     border: 1.5px solid var(--navy);
     border-radius: 4px;
-    padding: 4px 6px;
+    padding: 3px 8px;
     text-align: center;
     background: linear-gradient(180deg, #ffffff 0%, #e9f2fa 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
   }
-  .consume-box .label-title { font-size: 8.5px; font-weight: bold; letter-spacing: 0.5px; line-height: 1.4; margin-bottom: 3px; color: var(--navy); }
+  .consume-box .label-title { font-size: 8px; font-weight: bold; letter-spacing: 0.5px; line-height: 1.4; margin-bottom: 0; color: var(--navy); }
   /* QR menu di panel kiri, di bawah kotak jam konsumsi */
-  .qr-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; background: #eef5fb; border: 1px solid rgba(11,61,102,0.18); border-radius: 6px; padding: 2px 6px; }
-  .lbl-qr { width: 1.0cm; height: 1.0cm; flex-shrink: 0; background: #fff; padding: 1px; border: 1px solid #0b3d66; border-radius: 3px; }
+  .qr-row { display: flex; align-items: center; gap: 7px; margin-top: 3px; background: #eef5fb; border: 1px solid rgba(11,61,102,0.18); border-radius: 6px; padding: 2px 6px; }
+  .lbl-qr { width: 1.9cm; height: 1.9cm; flex-shrink: 0; background: #fff; padding: 1px; border: 1px solid #0b3d66; border-radius: 3px; }
   .lbl-qr img, .lbl-qr canvas { width: 100% !important; height: 100% !important; display: block; }
   .qr-text { font-size: 7.5px; line-height: 1.35; letter-spacing: 0.8px; color: var(--navy); font-weight: 700; }
   .qr-text span { display: block; font-weight: 400; color: var(--muted); }
+  .menu-hari-ini { display: none; background: #eef7ee; border: 1px solid #b7d8b7; color: #1e7a34; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600; line-height: 1.6; margin-top: 10px; }
   .consume-box .time-value {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: bold;
     color: var(--navy);
     background: #fff;
     border: 1.5px solid var(--gold);
     border-radius: 5px;
     display: inline-block;
-    min-width: 64px;
-    padding: 1px 10px 2px;
+    min-width: 56px;
+    padding: 0 8px 1px;
   }
 
   /* ===== RIGHT PANEL ===== */
@@ -589,7 +594,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
         Tambah Baris Label
       </button>
-      <a class="btn btn-secondary" href="menu.html" target="_blank" rel="noopener">Isi Menu Hari Ini</a>
+      <a class="btn btn-secondary" href="menu.html?edit=1" target="_blank" rel="noopener">Isi Menu Hari Ini</a>
       <button class="btn btn-outline btn-spacer" onclick="window.print()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
         Cetak
@@ -604,6 +609,7 @@
   <div class="preview-heading">
     <h2>Pratinjau Label</h2>
     <span>16 potongan (7,0 × 5,0 cm) dalam 1 lembar A4 landscape — 8 set label lengkap &middot; QR menu di tiap label</span>
+    <div class="menu-hari-ini" id="menu-hari-ini"></div>
   </div>
 
   <div class="sheet" id="sheet">
@@ -634,7 +640,7 @@
         </div>
         <div class="qr-row">
           <div class="lbl-qr"></div>
-          <div class="qr-text">SCAN MENU<span>Lihat foto &amp; isi<br>menu hari ini</span></div>
+          <div class="qr-text">SCAN MENU<span>Lihat isi<br>menu hari ini</span></div>
         </div>
         </div>
       </div>
@@ -687,7 +693,10 @@ function fillSheet(targetPairs) {
   }
 }
 
-var MENU_PAGE_URL = 'https://ichsankrd.github.io/label2/menu.html';
+var MENU_BASE_URL = 'https://ichsankrd.github.io/label2/menu.html';
+var MENU_PARAM = new URLSearchParams(location.search).get('m');
+// Bila dibuka dari halaman Isi Menu (?m=...), QR berisi menu hari ini; kalau tidak, QR menunjuk ke halaman menu biasa.
+var MENU_PAGE_URL = MENU_PARAM ? MENU_BASE_URL + '?m=' + MENU_PARAM : MENU_BASE_URL;
 
 function buildQR() {
   document.querySelectorAll('.lbl-qr').forEach(function (el) {
@@ -698,13 +707,27 @@ function buildQR() {
       el.textContent = 'SCAN MENU';
       return;
     }
-    new QRCode(el, { text: MENU_PAGE_URL, width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(el, { text: MENU_PAGE_URL, width: 256, height: 256, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
   });
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   buildQR(); // QR dibuat dulu supaya ikut terduplikasi ke 8 pasang label
   fillSheet(8); // 8 pasang = 16 potongan 7x5cm per lembar A4 landscape
+  if (MENU_PARAM) {
+    var tParam = new URLSearchParams(location.search).get('t');
+    var teks = 'Label hari ini — QR di tiap label berisi menu hari ini. Cetak lembar ini untuk hari itu saja; besok buat QR baru dari halaman Isi Menu.';
+    if (tParam) {
+      var d = new Date(tParam + 'T00:00:00');
+      if (!isNaN(d)) {
+        var tgl = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        teks = 'Label hari ini — QR di tiap label berisi menu ' + tgl + '. Cetak lembar ini untuk hari itu saja; besok buat QR baru dari halaman Isi Menu.';
+      }
+    }
+    var notice = document.getElementById('menu-hari-ini');
+    notice.textContent = teks;
+    notice.style.display = 'block';
+  }
 });
 
 function applyForm() {
