@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Label Ompreng SAN — Versi 1</title>
+<title>Label Ompreng SAN </title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -619,7 +619,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
         Tambah Baris Label
       </button>
-      <a class="btn btn-secondary" href="https://docs.google.com/spreadsheets/d/1HHrwnnyD8KsKUU83oJH_QLrnmvjyqzpfKlwvKq7nod0/edit" target="_blank" rel="noopener">Isi Menu Hari Ini</a>
+      <a class="btn btn-secondary" href="https://ichsankrd.github.io/label/#admin" target="_blank" rel="noopener">Isi Menu Hari Ini</a>
       <button class="btn btn-outline btn-spacer" onclick="window.print()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
         Cetak
@@ -720,7 +720,7 @@ function fillSheet(targetPairs) {
 }
 
 // QR selalu mengarah ke Web app Google Apps Script "Menu Hari Ini" — menunya dibaca langsung dari Google Sheet, jadi label yang dicetak kapan pun menampilkan menu hari itu.
-var MENU_PAGE_URL = 'https://script.google.com/macros/s/AKfycbxPvUfojacvI6KEM6c04Q1xrggJg3Wo_PfYucPS1s95AZNYqbI9IyYC76l7kTnqE4qM/exec';
+var MENU_PAGE_URL = 'https://ichsankrd.github.io/label/';
 
 function buildQR() {
   document.querySelectorAll('.lbl-qr').forEach(function (el) {
