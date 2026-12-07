@@ -681,6 +681,7 @@ function duplicateLabel() {
   const first = sheet.querySelector('.label-pair');
   const clone = first.cloneNode(true);
   sheet.appendChild(clone);
+  buildQR(); // gambar ulang QR di semua label (canvas hasil kloning tidak membawa gambar)
 }
 
 function fillSheet(targetPairs) {
@@ -712,8 +713,8 @@ function buildQR() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  buildQR(); // QR dibuat dulu supaya ikut terduplikasi ke 8 pasang label
-  fillSheet(8); // 8 pasang = 16 potongan 7x5cm per lembar A4 landscape
+  fillSheet(8); // 8 pasang = 16 potongan 7x5cm per lembar A4 landscape — digandakan dulu
+  buildQR(); // QR digambar SETELAH penggandaan, satu per satu di tiap label (canvas hasil kloning tidak membawa gambar)
   if (MENU_PARAM) {
     var tParam = new URLSearchParams(location.search).get('t');
     var teks = 'Label hari ini — QR di tiap label berisi menu hari ini. Cetak lembar ini untuk hari itu saja; besok buat QR baru dari halaman Isi Menu.';
