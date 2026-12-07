@@ -88,61 +88,23 @@
         <div class="photo-empty" id="photo-empty" style="display:none">Foto menu belum ada.</div>
       </div>
       <p class="menu-text" id="view-menu"></p>
-      <p class="empty-note" id="view-empty" style="display:none">Menu hari ini belum diisi. Silakan hubungi petugas SPPG atau isi lewat halaman Isi Menu.</p>
+      <p class="empty-note" id="view-empty" style="display:none">Menu hari ini belum diisi. Silakan hubungi petugas SPPG atau isi lewat Google Sheet.</p>
       <div class="btn-row">
         <button class="btn btn-secondary" type="button" onclick="tampilTab('isi')">Isi / Ubah Menu</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== FORM ISI MENU ===== -->
+    <!-- ===== ISI MENU (kini lewat Google Sheet) ===== -->
   <div class="card" id="edit-card" style="display:none">
     <div class="card-body">
-      <div class="form-row">
-        <label for="f-tanggal">Tanggal</label>
-        <input type="date" id="f-tanggal">
-      </div>
-      <div class="form-row">
-        <label>Foto Menu</label>
-        <div class="upload-box" id="upload-box">
-          <input type="file" id="f-foto" accept="image/*" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <div class="upload-text"><strong>Ketuk untuk pilih foto menu</strong><span>atau seret foto ke sini — JPG / PNG dari HP</span></div>
-          <img class="preview-img" id="foto-preview" alt="Pratinjau foto menu">
-          <div class="upload-name" id="foto-nama"></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <label for="f-menu">Isi Menu</label>
-        <textarea id="f-menu" placeholder="Contoh:&#10;Nasi putih&#10;Ayam goreng tepung&#10;Sayur sop wortel &amp; buncis&#10;Buah pisang&#10;Susu kotak"></textarea>
-        <div class="menu-preview"><div class="menu-preview-title">Pratinjau ketikanmu</div><p id="menu-preview-text">Belum ada isi menu — ketik di atas.</p></div>
-      </div>
+      <h3 style="margin:0 0 8px 0;font-size:16px;color:#0b3d66">Menu kini diisi lewat Google Sheet</h3>
+      <p style="font-size:14px;line-height:1.7;margin:0 0 12px 0">QR di label mengarah ke halaman menu Google Apps Script, dan menunya dibaca langsung dari Google Sheet <strong>"Menu Harian SPPG Karangduak"</strong>. Setiap pagi, isi satu baris baru di sheet <strong>Menu</strong> (kolom Tanggal, Menu, dan Foto bila ada) — QR langsung menampilkan menu terbaru, tanpa perlu membuat QR atau label baru.</p>
       <div class="btn-row">
-        <button class="btn btn-primary" type="button" onclick="buatQR()">Buat QR &amp; Label Hari Ini</button>
-        <a class="btn btn-secondary" href="menu.html">Lihat Tampilan Menu</a>
+        <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1HHrwnnyD8KsKUU83oJH_QLrnmvjyqzpfKlwvKq7nod0/edit" target="_blank" rel="noopener">Buka Google Sheet Menu</a>
         <a class="btn btn-secondary" href="index.html">Lihat Label</a>
       </div>
-      <div class="qr-box">
-        <div id="qr-barcode"></div>
-        <div><strong>Barcode (QR) untuk label hari ini</strong><br>QR ini berisi menu hari ini — begitu dipindai HP, langsung menampilkan menunya.<br><span class="qr-url" id="qr-url">Isi menu di atas lalu tekan "Buat QR &amp; Label Hari Ini".</span></div>
-      </div>
-    </div>
-    <div class="result" id="result">
-      <h3>QR menu hari ini sudah jadi</h3>
-      <p class="ok-note">QR di atas berisi menu hari ini. Buka label hari ini dan cetak — QR di tiap label sama dengan QR ini, dan begitu dipindai langsung menampilkan menu.</p>
-      <p style="font-size:13.5px;line-height:1.8;margin:8px 0 0 0" id="result-meta"></p>
-      <div class="stale-banner" id="result-panjang" style="display:none">Tautan agak panjang — QR jadi rapat dan lebih susah dipindai. Persingkat isi menu (misalnya pakai singkatan) lalu tekan tombolnya lagi.</div>
-      <div class="btn-row">
-        <a class="btn btn-primary" id="btn-label" href="index.html" target="_blank" rel="noopener">Buka Label Hari Ini (untuk dicetak)</a>
-        <button class="btn btn-secondary" type="button" id="btn-salin" onclick="salinTautan()">Salin Tautan Menu</button>
-      </div>
-      <p style="font-size:13.5px;line-height:1.8;margin:8px 0 0 0"><strong>Besok ulangi lagi:</strong> isi menu baru (tanggal otomatis jadi tanggal besok), tekan <strong>Buat QR &amp; Label Hari Ini</strong>, lalu cetak labelnya. Label kemarin tidak perlu dipakai lagi.</p>
-      <div id="foto-upload" style="display:none">
-        <p style="font-size:13.5px;line-height:1.8;margin:12px 0 0 0"><strong>Foto:</strong> unduh foto di bawah lalu unggah ke repo <code>ichsankrd/label2</code> di GitHub (timpa <code>menu.jpg</code> lama bila ada). Foto tampil di pindaian hanya bila tanggal unggahannya sama dengan tanggal menu hari itu.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" onclick="unduhFoto()">Unduh foto (menu.jpg)</button>
-        </div>
-      </div>
+      <p style="font-size:13px;line-height:1.7;margin:12px 0 0 0;color:#5b6472">Foto: unggah foto ke Google Drive, bagikan sebagai "Siapa saja yang memiliki link", lalu salin linknya ke kolom Foto di Sheet. Petunjuk lengkap ada di sheet "Cara Pakai" di file yang sama.</p>
     </div>
   </div>
 
@@ -151,10 +113,6 @@
 
 <script>
 var MENU_URL = 'menu.json'; // cadangan: dipakai bila halaman dibuka tanpa ?m= (label lama)
-var MENU_BASE = 'https://ichsankrd.github.io/label2/menu.html';
-var tautanTerakhir = '';
-var fotoBlob = null; // foto hasil perkecil, siap diunduh sebagai menu.jpg
-var fotoDipilih = false;
 
 function keB64url(b64) { return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function dariB64url(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return s; }
@@ -303,109 +261,16 @@ function tampilTab(mode) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function tanganiFoto(file) {
-  if (!file) return;
-  fotoDipilih = true;
-  document.getElementById('foto-nama').textContent = 'Foto dipilih: ' + file.name + ' — ketuk lagi untuk ganti';
-  var reader = new FileReader();
-  reader.onload = function (ev) {
-    var img = new Image();
-    img.onload = function () {
-      // Perkecil foto maks. 900px supaya ringan saat diunggah
-      var scale = Math.min(1, 900 / Math.max(img.width, img.height));
-      var canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(function (b) {
-        fotoBlob = b;
-        var url = URL.createObjectURL(b);
-        var prev = document.getElementById('foto-preview');
-        prev.src = url; prev.style.display = 'block';
-      }, 'image/jpeg', 0.78);
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
 
-document.getElementById('upload-box').addEventListener('click', function () { document.getElementById('f-foto').click(); });
-document.getElementById('f-foto').addEventListener('change', function (e) { tanganiFoto(e.target.files && e.target.files[0]); });
-document.getElementById('upload-box').addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('drag'); });
-document.getElementById('upload-box').addEventListener('dragleave', function () { this.classList.remove('drag'); });
-document.getElementById('upload-box').addEventListener('drop', function (e) {
-  e.preventDefault(); this.classList.remove('drag');
-  tanganiFoto(e.dataTransfer.files && e.dataTransfer.files[0]);
-});
-document.getElementById('f-menu').addEventListener('input', function () {
-  var t = this.value.trim();
-  document.getElementById('menu-preview-text').textContent = t || 'Belum ada isi menu — ketik di atas.';
-});
+// Form isi menu lama sudah diganti Google Sheet (lihat kartu edit di atas).
 
-function unduh(blob, nama) {
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = nama;
-  document.body.appendChild(a); a.click(); a.remove();
-}
 
-function unduhFoto() {
-  if (!fotoBlob) { alert('Pilih foto menunya dulu.'); return; }
-  unduh(fotoBlob, 'menu.jpg');
-}
 
-function buatQR() {
-  var tanggal = document.getElementById('f-tanggal').value;
-  var menu = document.getElementById('f-menu').value.trim();
-  if (!tanggal) { alert('Isi tanggal dulu.'); return; }
-  if (!menu) { alert('Isi menunya dulu.'); return; }
-  var enc = encodeMenu(tanggal, menu);
-  var link = MENU_BASE + '?m=' + enc;
-  tautanTerakhir = link;
-  // QR besar untuk layar (dipakai petugas untuk memeriksa hasil pindaian)
-  var qrEl = document.getElementById('qr-barcode');
-  qrEl.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    new QRCode(qrEl, { text: link, width: 180, height: 180, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-  } else {
-    qrEl.textContent = link;
-  }
-  document.getElementById('qr-url').textContent = link;
-  // Pratinjau tampilan seperti yang dilihat pemindai (dengan foto yang baru dipilih, bila ada)
-  tampilkanMenu({ sppg: 'SPPG KARANGDUAK', tanggal: tanggal, menu: menu, foto: '' }, true, fotoBlob ? document.getElementById('foto-preview').src : null);
-  document.getElementById('foto-upload').style.display = fotoBlob ? 'block' : 'none';
-  // Tombol ke halaman label hari ini (QR yang sama ikut tercetak di label)
-  document.getElementById('btn-label').href = 'index.html?m=' + enc + '&t=' + tanggal;
-  var meta = document.getElementById('result-meta');
-  meta.textContent = 'Panjang tautan: ' + link.length + ' karakter.';
-  document.getElementById('result-panjang').style.display = link.length > 180 ? 'block' : 'none';
-  document.getElementById('result').style.display = 'block';
-  document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
-}
 
-function salinManual(t) {
-  var ta = document.createElement('textarea');
-  ta.value = t;
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  ta.remove();
-}
 
-function salinTautan() {
-  if (!tautanTerakhir) { alert('Buat QR-nya dulu.'); return; }
-  var b = document.getElementById('btn-salin');
-  function done() { b.textContent = 'Tautan disalin'; setTimeout(function () { b.textContent = 'Salin Tautan Menu'; }, 2000); }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(tautanTerakhir).then(done, function () { salinManual(tautanTerakhir); done(); });
-  } else {
-    salinManual(tautanTerakhir); done();
-  }
-}
 
 (function init() {
   var params = new URLSearchParams(location.search);
-  document.getElementById('f-tanggal').value = hariIniISO(); // otomatis tanggal hari ini
   var m = params.get('m');
   if (m) {
     // Dibuka lewat QR: menu dibaca langsung dari tautan, tanpa perlu internet tambahan.
