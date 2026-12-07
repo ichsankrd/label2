@@ -450,23 +450,42 @@
   }
 
   @media print {
-    html, body { width: 29.7cm; height: 21cm; background: #fff; }
-    .app-header, .card, .footnote, .preview-heading { display: none; }
-    .content { padding: 0; max-width: none; }
+    @page { size: A4 landscape; margin: 0; }
+    html, body { width: 29.7cm; height: 21cm; margin: 0; padding: 0; background: #fff; overflow: hidden; }
+    .app-header, .card, .footnote, .preview-heading { display: none !important; }
+    .content { padding: 0; margin: 0; max-width: none; }
     .sheet {
       border: none;
       box-shadow: none;
       border-radius: 0;
       width: 29.7cm;
       height: 21cm;
-      padding: 0 0.567cm;
-      column-gap: 0.567cm;
-      row-gap: 0.16cm;
-      overflow: visible;
+      /* Napas aman printer: isi tidak lagi mepet tepi kertas (sebelumnya padding 0,567cm pas 29,7cm, gampang terpotong) */
+      padding: 0.35cm 0.5cm;
+      column-gap: 0.3cm;
+      row-gap: 0.2cm;
+      overflow: hidden;
       justify-content: center;
       align-content: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .label-pair { box-shadow: none; }
+    .label-pair {
+      box-shadow: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      /* Cadangan kalau "Background graphics" di dialog cetak mati: tiap pasang label tetap punya garis tepi biru yang terlihat */
+      border: 1px solid #0b3d66;
+    }
+    /* Tanda gunting di luar label bikin overflow & halaman kedua kosong — sembunyikan saat cetak, garis potong tetap ada */
+    .label-pair::before { display: none; }
+    .label-pair::after { top: 0; left: 0; right: 0; bottom: 0; border-color: #8a9199; }
+    /* Paksa warna latar tetap tercetak (Chrome default mematikan background graphics) */
+    .sheet, .label-pair, .panel, .consume-box, .icon-box, .complaint-box, .complaint-box .cb-title, .deco-strip, .lp-header {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .corner-ornament { width: 0.38cm; height: 0.38cm; }
   }
 </style>
 </head>
@@ -680,8 +699,10 @@ function downloadPDF() {
         // hilangkan shadow layar & pastikan ukuran lembar mengikuti A4 landscape.
         const style = clonedDoc.createElement('style');
         style.textContent = `
-          .sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; overflow: visible !important; }
-          .label-pair { box-shadow: none !important; }
+          .sheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; overflow: hidden !important; padding: 0.35cm 0.5cm !important; column-gap: 0.3cm !important; row-gap: 0.2cm !important; }
+          .label-pair { box-shadow: none !important; border: 1px solid #0b3d66 !important; }
+          .label-pair::before { display: none !important; }
+          .label-pair::after { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
         `;
         clonedDoc.head.appendChild(style);
       }
