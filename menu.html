@@ -47,6 +47,9 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
   .tab { flex: 1; padding: 11px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 700; font-family: inherit; color: var(--muted); cursor: pointer; }
   .tab.active { background: linear-gradient(135deg, var(--blue), var(--navy)); color: #fff; border-color: var(--navy); }
+  .upload-box { border: 2px dashed #b9c6d4; border-radius: 10px; background: #fbfcfd; padding: 18px 14px; text-align: center; cursor: pointer; }
+  .upload-box.drag { border-color: var(--blue); background: #e8f2fa; }
+  .upload-box svg { width: 34px; height: 34px; stroke: var(--blue); }
   .upload-text strong { display: block; font-size: 14px; margin-top: 6px; }
   .upload-text span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
   .upload-name { font-size: 12px; color: var(--blue); font-weight: 600; margin-top: 8px; }
@@ -99,6 +102,17 @@
         <label for="f-tanggal">Tanggal</label>
         <input type="date" id="f-tanggal">
       </div>
+      <div class="form-row">
+        <label>Foto Menu</label>
+        <div class="upload-box" id="upload-box">
+          <input type="file" id="f-foto" accept="image/*" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div class="upload-text"><strong>Ketuk untuk pilih foto menu</strong><span>atau seret foto ke sini — JPG / PNG dari HP</span></div>
+          <img class="preview-img" id="foto-preview" alt="Pratinjau foto menu">
+          <div class="upload-name" id="foto-nama"></div>
+        </div>
+      </div>
+      <div class="form-row">
         <label for="f-menu">Isi Menu</label>
         <textarea id="f-menu" placeholder="Contoh:&#10;Nasi putih&#10;Ayam goreng tepung&#10;Sayur sop wortel &amp; buncis&#10;Buah pisang&#10;Susu kotak"></textarea>
         <div class="menu-preview"><div class="menu-preview-title">Pratinjau ketikanmu</div><p id="menu-preview-text">Belum ada isi menu — ketik di atas.</p></div>
@@ -123,6 +137,12 @@
         <button class="btn btn-secondary" type="button" id="btn-salin" onclick="salinTautan()">Salin Tautan Menu</button>
       </div>
       <p style="font-size:13.5px;line-height:1.8;margin:8px 0 0 0"><strong>Besok ulangi lagi:</strong> isi menu baru (tanggal otomatis jadi tanggal besok), tekan <strong>Buat QR &amp; Label Hari Ini</strong>, lalu cetak labelnya. Label kemarin tidak perlu dipakai lagi.</p>
+      <div id="foto-upload" style="display:none">
+        <p style="font-size:13.5px;line-height:1.8;margin:12px 0 0 0"><strong>Foto:</strong> unduh foto di bawah lalu unggah ke repo <code>ichsankrd/label2</code> di GitHub (timpa <code>menu.jpg</code> lama bila ada). Foto tampil di pindaian hanya bila tanggal unggahannya sama dengan tanggal menu hari itu.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" onclick="unduhFoto()">Unduh foto (menu.jpg)</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -133,6 +153,8 @@
 var MENU_URL = 'menu.json'; // cadangan: dipakai bila halaman dibuka tanpa ?m= (label lama)
 var MENU_BASE = 'https://ichsankrd.github.io/label2/menu.html';
 var tautanTerakhir = '';
+var fotoBlob = null; // foto hasil perkecil, siap diunduh sebagai menu.jpg
+var fotoDipilih = false;
 
 function keB64url(b64) { return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function dariB64url(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return s; }
@@ -186,7 +208,7 @@ function formatTanggal(iso) {
   return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function tampilkanMenu(data, dariQR) {
+function tampilkanMenu(data, dariQR, fotoLokal) {
   // Tanggal tampil selalu mengikuti hari ini (otomatis). Kalau data menu masih tanggal lama,
   // tampilkan peringatan supaya jelas menu hari ini belum diperbarui.
   var today = hariIniISO();
@@ -211,7 +233,15 @@ function tampilkanMenu(data, dariQR) {
   var img = document.getElementById('view-photo');
   var empty = document.getElementById('photo-empty');
   if (dariQR) {
-    wrap.style.display = 'none'; // menu dari QR tidak membawa foto
+    // Menu dari QR tidak membawa foto — foto diambil dari menu.jpg di repo,
+    // tampil hanya bila tanggal unggahannya sama dengan tanggal menu.
+    wrap.style.display = '';
+    if (fotoLokal) {
+      img.style.display = 'block'; empty.style.display = 'none';
+      img.src = fotoLokal;
+    } else {
+      muatFotoRepo(data.tanggal);
+    }
   } else {
     wrap.style.display = '';
     if (data.foto) {
@@ -222,6 +252,33 @@ function tampilkanMenu(data, dariQR) {
       img.style.display = 'none'; empty.style.display = 'block';
     }
   }
+}
+
+function muatFotoRepo(tanggalMenu) {
+  var img = document.getElementById('view-photo');
+  var empty = document.getElementById('photo-empty');
+  function tampilkan() { img.style.display = 'block'; empty.style.display = 'none'; }
+  function sembunyikan(pesan) { img.style.display = 'none'; empty.style.display = 'block'; if (pesan) empty.textContent = pesan; }
+  var url = 'menu.jpg?t=' + Date.now();
+  fetch(url, { method: 'HEAD' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('tidak ada foto');
+      var lm = r.headers.get('Last-Modified');
+      if (lm) {
+        // Tanggal unggahan (WIB) harus sama dengan tanggal menu — kalau tidak, itu foto hari lain.
+        var tglFoto = new Date(lm).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+        if (tglFoto !== tanggalMenu) { sembunyikan('Foto menu hari ini belum diunggah.'); return; }
+      }
+      img.onload = tampilkan;
+      img.onerror = function () { sembunyikan('Foto menu belum ada.'); };
+      img.src = url;
+    })
+    .catch(function () {
+      // Bila info tanggal tidak bisa dibaca, tetap coba tampilkan fotonya bila ada.
+      img.onload = tampilkan;
+      img.onerror = function () { sembunyikan('Foto menu belum ada.'); };
+      img.src = url;
+    });
 }
 
 function muatMenu() {
@@ -246,10 +303,56 @@ function tampilTab(mode) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function tanganiFoto(file) {
+  if (!file) return;
+  fotoDipilih = true;
+  document.getElementById('foto-nama').textContent = 'Foto dipilih: ' + file.name + ' — ketuk lagi untuk ganti';
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var img = new Image();
+    img.onload = function () {
+      // Perkecil foto maks. 900px supaya ringan saat diunggah
+      var scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(function (b) {
+        fotoBlob = b;
+        var url = URL.createObjectURL(b);
+        var prev = document.getElementById('foto-preview');
+        prev.src = url; prev.style.display = 'block';
+      }, 'image/jpeg', 0.78);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('upload-box').addEventListener('click', function () { document.getElementById('f-foto').click(); });
+document.getElementById('f-foto').addEventListener('change', function (e) { tanganiFoto(e.target.files && e.target.files[0]); });
+document.getElementById('upload-box').addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('drag'); });
+document.getElementById('upload-box').addEventListener('dragleave', function () { this.classList.remove('drag'); });
+document.getElementById('upload-box').addEventListener('drop', function (e) {
+  e.preventDefault(); this.classList.remove('drag');
+  tanganiFoto(e.dataTransfer.files && e.dataTransfer.files[0]);
+});
 document.getElementById('f-menu').addEventListener('input', function () {
   var t = this.value.trim();
   document.getElementById('menu-preview-text').textContent = t || 'Belum ada isi menu — ketik di atas.';
 });
+
+function unduh(blob, nama) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function unduhFoto() {
+  if (!fotoBlob) { alert('Pilih foto menunya dulu.'); return; }
+  unduh(fotoBlob, 'menu.jpg');
+}
 
 function buatQR() {
   var tanggal = document.getElementById('f-tanggal').value;
@@ -268,8 +371,9 @@ function buatQR() {
     qrEl.textContent = link;
   }
   document.getElementById('qr-url').textContent = link;
-  // Pratinjau tampilan seperti yang dilihat pemindai
-  tampilkanMenu({ sppg: 'SPPG KARANGDUAK', tanggal: tanggal, menu: menu, foto: '' }, true);
+  // Pratinjau tampilan seperti yang dilihat pemindai (dengan foto yang baru dipilih, bila ada)
+  tampilkanMenu({ sppg: 'SPPG KARANGDUAK', tanggal: tanggal, menu: menu, foto: '' }, true, fotoBlob ? document.getElementById('foto-preview').src : null);
+  document.getElementById('foto-upload').style.display = fotoBlob ? 'block' : 'none';
   // Tombol ke halaman label hari ini (QR yang sama ikut tercetak di label)
   document.getElementById('btn-label').href = 'index.html?m=' + enc + '&t=' + tanggal;
   var meta = document.getElementById('result-meta');
